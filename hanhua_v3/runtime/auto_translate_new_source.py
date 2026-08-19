@@ -12,6 +12,44 @@ except ImportError:  # Keep direct script execution working.
     import tbl_utf16_patch as tbl
 
 
+__all__ = [
+    "ALLOWED_ASCII",
+    "AUTO_TAIWAN_BEGIN",
+    "AUTO_TAIWAN_END",
+    "AUTO_TBL_BEGIN",
+    "AUTO_TBL_END",
+    "CLASS_NAME_MAP",
+    "CLASS_SOURCE_RE",
+    "DERIVED_TBL_NAME_MAP",
+    "FORM_MAP",
+    "KEY_TOKEN_MAP",
+    "PHRASE_MAP",
+    "UI_EXACT",
+    "WORD_MAP",
+    "clean_tbl_name_noise",
+    "generate_taiwan_rows",
+    "generate_tbl_rows",
+    "known_override_keys",
+    "known_tbl_wildcard_sources",
+    "load_derived_tbl_name_map",
+    "main",
+    "normalize",
+    "read_tsv",
+    "replace_block",
+    "strip_recipe_source",
+    "tbl_field_mode",
+    "translate_class_label",
+    "translate_class_terms_fallback",
+    "translate_form_text",
+    "translate_key_placeholder",
+    "translate_name",
+    "translate_untranslated",
+    "translation_fits",
+    "unresolved_ascii",
+    "visible_class_candidate_text",
+    "visible_forced_tbl_text",
+]
+
 AUTO_TBL_BEGIN = "# AUTO_BLOCK_TBL_VISIBLE_NAMES_20260604_BEGIN"
 AUTO_TBL_END = "# AUTO_BLOCK_TBL_VISIBLE_NAMES_20260604_END"
 AUTO_TAIWAN_BEGIN = "# AUTO_BLOCK_TAIWAN_SAFE_UNTRANSLATED_20260604_BEGIN"
