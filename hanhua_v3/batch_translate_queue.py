@@ -16,6 +16,36 @@ except ImportError:  # Keep direct script execution working.
     from runtime.auto_translate_new_source import PHRASE_MAP, WORD_MAP, translate_name
 
 
+__all__ = [
+    "EXACT_MAP",
+    "INTERNAL_IDENTIFIER_RE",
+    "QUEUE_PATH",
+    "ROOT",
+    "TRANSLATIONS_PATH",
+    "TranslationStats",
+    "force_translate_text",
+    "is_acceptable_batch_result",
+    "is_internal_identifier",
+    "lookup_word",
+    "main",
+    "normalize_output_text",
+    "normalize_punctuation",
+    "preserve_outer_space",
+    "protect_tokens",
+    "queue_key",
+    "replace_bracket_ok",
+    "replace_phrases",
+    "replace_words",
+    "restore_tokens",
+    "simple_sentence",
+    "translate_markup_text",
+    "translate_plain",
+    "translate_protected",
+    "translate_queue",
+    "translate_text",
+    "translate_words",
+]
+
 ROOT = Path(__file__).resolve().parents[1]
 QUEUE_PATH = ROOT / "data" / "new_translations.tsv"
 TRANSLATIONS_PATH = ROOT / "data" / "translations.tsv"
@@ -24,13 +54,24 @@ TRANSLATIONS_PATH = ROOT / "data" / "translations.tsv"
 INTERNAL_IDENTIFIER_RE = re.compile(
     r"^(?:"
     r"[A-Z]{2,}_[A-Z0-9_]+|"
-    r"HEN Buff \d+ Lv\d+|"
+    r"Hen Buff \d+ Lv\d+|"
     r"Buff SK \d+|"
     r"(?:MOB|Mob) Makai\d+(?:Frog)?|"
     r"(?:FreezatoGolden|\d+FreezaSkill)|"
     r"\d+TOWA Makai|"
     r"TIAL SS4Daima"
     r")$"
+)
+
+
+SIMPLE_SENTENCE_PATTERNS: tuple[tuple[str, str], ...] = (
+    (r"Damage (.+)", r"伤害 \1"),
+    (r"Defense (.+)", r"防御 \1"),
+    (r"(.+) Floor", r"\1层"),
+    (r"(.+) standby", r"\1待命"),
+    (r"Cancel (.+)", r"取消\1"),
+    (r"Change (.+)", r"更改\1"),
+    (r"(.+) Available", r"可使用\1"),
 )
 
 
@@ -169,14 +210,6 @@ EXACT_MAP = {
     "RO8 finalist": "8强晋级者",
     "Finalist": "决赛选手",
     "Winner": "获胜者",
-    "Qualifier": "预选赛选手",
-    "Contestant": "参赛者",
-    "Qualifier finalist": "预选赛晋级者",
-    "Semi-finalist": "半决赛选手",
-    "Runner-up": "亚军",
-    "All battles have ended.": "所有战斗已结束。",
-    "Upcoming: Final": "即将开始：决赛",
-    "Stay & Be Rewarded": "留下即可获得奖励",
     "Qualifier": "预选赛",
     "Tournament starts soon": "锦标赛即将开始",
     "Registration close soon": "报名即将关闭",
@@ -1426,16 +1459,7 @@ def preserve_outer_space(original: str, translated: str) -> str:
 
 
 def simple_sentence(text: str) -> str | None:
-    patterns = [
-        (r"Damage (.+)", r"伤害 \1"),
-        (r"Defense (.+)", r"防御 \1"),
-        (r"(.+) Floor", r"\1层"),
-        (r"(.+) standby", r"\1待命"),
-        (r"Cancel (.+)", r"取消\1"),
-        (r"Change (.+)", r"更改\1"),
-        (r"(.+) Available", r"可使用\1"),
-    ]
-    for pattern, repl in patterns:
+    for pattern, repl in SIMPLE_SENTENCE_PATTERNS:
         match = re.fullmatch(pattern, text)
         if not match:
             continue
