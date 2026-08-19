@@ -1,5 +1,6 @@
 """Shared source-preservation policies for scan and build stages."""
 
+__all__ = ["is_tbl_internal_token"]
 
 TBL_INTERNAL_TOKEN_DENYLIST = frozenset(
     {

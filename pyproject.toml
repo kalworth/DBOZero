@@ -11,7 +11,7 @@ requires-python = ">=3.9"
 dynamic = ["version"]
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "ruff>=0.4"]
 
 [project.scripts]
 dboc = "hanhua_v3.cli:main"
@@ -25,3 +25,34 @@ version = { attr = "hanhua_v3.__version__" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py39"
+line-length = 100
+src = ["."]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes
+    "W",   # pycodestyle warnings
+    "I",   # isort
+    "N",   # pep8-naming
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "SIM", # flake8-simplify
+]
+ignore = [
+    "E501",  # line too long (handled by formatter, not linter)
+    "B008",  # function call in default argument (argparse uses this)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"hanhua_v3/scan.py" = ["N802", "N803", "N806"]
+"hanhua_v3/batch_translate_queue.py" = ["N802", "N803", "N806"]
+"hanhua_v3/format_safe_retranslate_queue.py" = ["N802", "N803", "N806"]
+"build_output.py" = ["N802", "N803", "N806"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

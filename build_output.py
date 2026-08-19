@@ -46,9 +46,11 @@ BUILD_CACHE_VERSION = 1
 BUILD_MANIFEST_NAME = ".build_manifest.json"
 BUILD_CODE_FILES = (
     Path("build_output.py"),
+    Path("hanhua_v3/policy.py"),
     Path("hanhua_v3/runtime/install_hanhua.py"),
     Path("hanhua_v3/runtime/lang0_gbk_patch.py"),
     Path("hanhua_v3/runtime/tbl_utf16_patch.py"),
+    Path("hanhua_v3/runtime/taiwan_fixups.py"),
 )
 GUI0_FONT_ALIASES = ("Default", "detail", "Lolita", "SimHei")
 FONT_EXTENSIONS = {".ttf", ".otf", ".ttc"}
@@ -171,7 +173,7 @@ def find_lang0_value_start_at_line(data: bytes, key: str) -> int:
         key_bytes = key.encode("ascii")
     except UnicodeEncodeError as exc:
         raise lang0_gbk_patch.PatchError(f"lang0 key must be ASCII: {key}") from exc
-    pattern = re.compile(rb"(?m)^" + re.escape(key_bytes) + rb"[ \t]*=[ \t]*\"")
+    pattern = re.compile(rb"(?m)^" + re.escape(key_bytes) + rb"[ \t]*=[ \t]*\\"")
     matches = list(pattern.finditer(data))
     if not matches:
         return -1
@@ -646,7 +648,7 @@ def write_user_readme(out_dir: Path) -> None:
    DBOZero\\pack\\tbl1.pak
    DBOZero\\pack\\gui0.pak
 3. 把本目录里的 DBOZero 文件夹复制到游戏根目录。
-4. 提示覆盖时选“是”。
+4. 提示覆盖时选"是"。
 5. 启动器选择 CN 中文。
 
 说明：
@@ -699,7 +701,7 @@ def find_lang0_line_value_ranges(data: bytes, key: str) -> list[tuple[int, int]]
         key_bytes = key.encode("ascii")
     except UnicodeEncodeError as exc:
         raise lang0_gbk_patch.PatchError(f"lang0 key must be ASCII: {key}") from exc
-    pattern = re.compile(rb"(?m)^" + re.escape(key_bytes) + rb"[ \t]*=[ \t]*\"")
+    pattern = re.compile(rb"(?m)^" + re.escape(key_bytes) + rb"[ \t]*=[ \t]*\\"")
     ranges: list[tuple[int, int]] = []
     for match in pattern.finditer(data):
         start = match.end()
