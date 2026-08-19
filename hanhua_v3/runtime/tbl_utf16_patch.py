@@ -18,6 +18,28 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+__all__ = [
+    "ALL_OFFSETS",
+    "PatchError",
+    "TBL_FILES",
+    "TblOverride",
+    "encoded_text_bytes",
+    "find_all",
+    "fixed_replacement",
+    "fixed_single_byte_replacement",
+    "has_length_prefix",
+    "inside_length_prefixed_field",
+    "length_prefixed_offsets",
+    "length_prefixed_source_variants",
+    "main",
+    "parse_offset",
+    "patch_tbl_bytes",
+    "patch_tbl_pack",
+    "read_overrides",
+    "safe_fixed_replacement",
+    "utf16le",
+]
+
 TBL_FILES = ("tbl0.pak", "tbl1.pak")
 ALL_OFFSETS = {"", "*", "all", "ALL"}
 
@@ -246,7 +268,6 @@ def patch_tbl_bytes(
     relocated = 0
     normalized = 0
     ambiguous = 0
-    space_padded = 0
 
     ordered_rows = [
         row
@@ -388,7 +409,6 @@ def patch_tbl_bytes(
         "relocated": relocated,
         "normalized": normalized,
         "ambiguous": ambiguous,
-        "space_padded": space_padded,
     }
 
 
