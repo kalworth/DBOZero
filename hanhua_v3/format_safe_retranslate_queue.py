@@ -9,6 +9,29 @@ from pathlib import Path
 import batch_translate_queue as base
 
 
+__all__ = [
+    "EXACT_MAP",
+    "KEEP_WORDS",
+    "PHRASE_MAP",
+    "QUEUE_PATH",
+    "ROOT",
+    "SEGMENT_EXACT",
+    "STRUCTURE_RE",
+    "WORD_MAP",
+    "cleanup",
+    "expand_contractions",
+    "main",
+    "normalize_punctuation",
+    "protect_tokens",
+    "replace_possessives",
+    "replace_word",
+    "restore_printf",
+    "restore_tokens",
+    "translate_text",
+    "translate_visible_segment",
+    "translate_word",
+]
+
 ROOT = Path(__file__).resolve().parents[1]
 QUEUE_PATH = ROOT / "data" / "new_translations.tsv"
 
