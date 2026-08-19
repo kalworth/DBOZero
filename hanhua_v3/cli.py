@@ -13,6 +13,7 @@ from .config import ConfigError
 from .recover import RecoveryError, recover_from_git
 from .source import (
     DEFAULT_SOURCE_DIR,
+    SourceFileResult,
     SourceRefreshError,
     compare_source,
     detect_patched_source,
@@ -21,6 +22,8 @@ from .source import (
     resolve_source_dir,
 )
 
+
+__all__ = ["CliError", "build_parser", "main"]
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_QUEUE = ROOT / "data" / "new_translations.tsv"
@@ -84,7 +87,7 @@ def read_git_queue_rows(ref: str) -> list[dict[str, str]]:
     return list(csv.DictReader(io.StringIO(payload), delimiter="\t"))
 
 
-def print_refresh_results(results) -> None:
+def print_refresh_results(results: list[SourceFileResult]) -> None:
     changed = sum(result.changed for result in results)
     print(f"源檔案同步完成：changed={changed}, unchanged={len(results) - changed}")
     for result in results:
@@ -114,26 +117,44 @@ def run_scan(args: argparse.Namespace) -> int:
     )
 
 
-def run_translate(args: argparse.Namespace, only_keys: set[tuple[str, str]] | None = None) -> int:
-    if args.new_since:
-        old_keys = queue_keys_from_rows(read_git_queue_rows(args.new_since))
-        current_keys = queue_keys_from_rows(read_queue_rows(args.queue))
+def run_translate(
+    *,
+    queue: Path,
+    fill_all: bool = False,
+    replace_existing: bool = False,
+    ignore_existing_map: bool = False,
+    new_since: str | None = None,
+    only_keys: set[tuple[str, str]] | None = None,
+) -> int:
+    if new_since:
+        old_keys = queue_keys_from_rows(read_git_queue_rows(new_since))
+        current_keys = queue_keys_from_rows(read_queue_rows(queue))
         only_keys = current_keys - old_keys
-        print(f"相對 {args.new_since} 的新增原文：{len(only_keys)}")
+        print(f"相對 {new_since} 的新增原文：{len(only_keys)}")
 
     stats = batch_translate_queue.translate_queue(
-        queue_path=args.queue,
-        out_path=args.queue,
+        queue_path=queue,
+        out_path=queue,
         translations_path=ROOT / "data" / "translations.tsv",
-        fill_all=args.fill_all,
-        replace_existing=args.replace_existing,
-        ignore_existing_map=args.ignore_existing_map,
+        fill_all=fill_all,
+        replace_existing=replace_existing,
+        ignore_existing_map=ignore_existing_map,
         only_keys=only_keys,
     )
     print(f"翻譯完成：selected={stats.selected}, filled={stats.filled}, empty_after={stats.empty_after}")
     print(f"複用現有譯文：{stats.reused_existing}")
-    print(f"翻譯佇列：{args.queue}")
+    print(f"翻譯佇列：{queue}")
     return 0
+
+
+def _handle_translate(args: argparse.Namespace) -> int:
+    return run_translate(
+        queue=args.queue,
+        fill_all=args.fill_all,
+        replace_existing=args.replace_existing,
+        ignore_existing_map=args.ignore_existing_map,
+        new_since=args.new_since,
+    )
 
 
 def run_recover(args: argparse.Namespace) -> int:
@@ -184,14 +205,13 @@ def run_update(args: argparse.Namespace) -> int:
         print(f"恢復佇列譯文：{recovery.queue_filled}，恢復主表譯文：{recovery.master_added}")
 
     print("\n[3/4] 翻譯本次新增詞條")
-    translate_args = argparse.Namespace(
+    run_translate(
         queue=args.queue,
         fill_all=args.fill_all,
         replace_existing=False,
         ignore_existing_map=False,
-        new_since=None,
+        only_keys=None if args.translate_all else new_keys,
     )
-    run_translate(translate_args, only_keys=None if args.translate_all else new_keys)
 
     print("\n[4/4] 構建並驗證補丁")
     return run_build(args)
@@ -292,7 +312,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     translate = subparsers.add_parser("translate", help="批量填寫可確定的佇列譯文")
     add_translate_args(translate)
-    translate.set_defaults(handler=run_translate)
+    translate.set_defaults(handler=_handle_translate)
 
     recover = subparsers.add_parser("recover", help="從 Git 歷史狀態結構化恢復遺失譯文")
     recover.add_argument("--ref", action="append", dest="refs", required=True, help="Git 引用，可重複並按優先順序排列")
@@ -323,7 +343,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if hasattr(args, "source_dir"):
         args.source_dir = resolve_source_dir(args.source_dir)
-    if getattr(args, "game_dir", None) is None and hasattr(args, "game_dir") and args.command != "config":
+    if hasattr(args, "game_dir") and args.game_dir is None and args.command != "config":
         args.game_dir = config.resolve_game_dir(None)
     try:
         return args.handler(args)

@@ -20,6 +20,16 @@ import re
 from pathlib import Path
 
 
+__all__ = [
+    "CONFIG_PATH",
+    "ConfigError",
+    "ENV_GAME_DIR",
+    "autodetect_game_dir",
+    "load_config",
+    "resolve_game_dir",
+    "save_game_dir",
+]
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "dboc.toml"
 ENV_GAME_DIR = "DBOC_GAME_DIR"
@@ -92,7 +102,11 @@ def autodetect_game_dir() -> Path | None:
         home = Path.home()
         for relative in _AUTODETECT_ROOTS:
             candidates.append(home / relative)
-            candidates.append(home / "Games" / Path(relative).name)
+            if "Games" not in relative:
+                candidates.append(home / "Games" / Path(relative).name)
+    # Deduplicate while preserving order (e.g. "Games/DBO Zero 2.0" would
+    # otherwise produce the same path twice on non-Windows).
+    candidates = list(dict.fromkeys(candidates))
     for candidate in candidates:
         if _looks_like_game_dir(candidate):
             return candidate
