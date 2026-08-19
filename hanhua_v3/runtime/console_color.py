@@ -7,6 +7,8 @@ import os
 import sys
 
 
+__all__ = ["color", "error", "ok", "path", "supports_color"]
+
 GREEN = "32"
 RED = "31"
 CYAN = "36"

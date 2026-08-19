@@ -7,6 +7,18 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+__all__ = [
+    "SourceFileResult",
+    "SourceRefreshError",
+    "compare_source",
+    "detect_patched_source",
+    "refresh_source",
+    "resolve_game_dir",
+    "resolve_source_dir",
+    "sha256_file",
+    "validate_layout",
+]
+
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_SOURCE_DIR = ROOT / "src_file" / "DBOZero"
 
